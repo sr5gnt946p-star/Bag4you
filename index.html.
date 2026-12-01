@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Марго — Bag4you</title>
+<style>
+:root{--bg:#faf7f5;--card:#fff;--text:#2a1f1f;--muted:#8a7b7b;--line:#eadfdc;--accent:#7a1f2e;--accent-t:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#181314;--card:#231c1d;--text:#f3ebe9;--muted:#a89a99;--line:#3a2f30;--accent:#d88a98;--accent-t:#1a1011}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times New Roman",serif}
+.wrap{max-width:960px;margin:0 auto;padding:24px 16px 48px}
+h1{font-weight:400;font-size:28px;margin:0 0 4px;letter-spacing:.02em}
+.sub{color:var(--muted);font-family:system-ui,sans-serif;font-size:14px;margin:0 0 20px}
+.bar{display:flex;flex-wrap:wrap;gap:16px 28px;margin-bottom:20px;font-family:system-ui,sans-serif}
+.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--accent);color:var(--accent-t);border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.ph{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;font-size:12px;color:rgba(255,255,255,.75);background-size:cover;background-position:center}
+.info{padding:14px 16px 16px;font-family:system-ui,sans-serif}
+.nm{font-family:Georgia,serif;font-size:18px;margin:0 0 4px}
+.dim{color:var(--muted);font-size:13px;margin-bottom:10px}
+.pr{font-size:22px;font-weight:600}
+.note{color:var(--muted);font-size:12px;margin:2px 0 12px}
+.btn{display:block;text-align:center;background:var(--accent);color:var(--accent-t);text-decoration:none;border-radius:12px;padding:12px;font-size:15px}
+.foot{margin-top:28px;color:var(--muted);font-size:13px;font-family:system-ui,sans-serif;line-height:1.5}
+.empty{color:var(--muted);font-family:system-ui,sans-serif;padding:24px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Марго</h1>
+<p class="sub">Выберите цвет и размер. Цены указаны без промокода.</p>
+<div class="bar">
+<div><div class="lbl">Цвет</div><div class="row" id="colors"></div></div>
+<div><div class="lbl">Размер</div><div class="row" id="sizes"></div></div>
+</div>
+<div class="grid" id="grid"></div>
+<p class="foot">Сумка едет напрямую с фабрики, доставка около 10 дней. Промокод применяется при оформлении заказа на Wildberries.</p>
+</div>
+<script>
+// ===== РЕДАКТИРУЙТЕ ЗДЕСЬ: цвета, размеры, цены, ссылки, фото =====
+var SIZES = {
+  "Мини":   "20 × 15 × 8 см",
+  "Средний":"26 × 20 × 10 см",
+  "Большой":"32 × 25 × 12 см"
+};
+var ITEMS = [
+  {color:"Чёрный",  hex:"#1f1b1c", size:"Мини",    price:3990, url:"https://www.wildberries.ru/", photo:""},
+  {color:"Чёрный",  hex:"#1f1b1c", size:"Средний", price:4590, url:"https://www.wildberries.ru/", photo:""},
+  {color:"Чёрный",  hex:"#1f1b1c", size:"Большой", price:5190, url:"https://www.wildberries.ru/", photo:""},
+  {color:"Бежевый", hex:"#c9b49a", size:"Мини",    price:3990, url:"https://www.wildberries.ru/", photo:""},
+  {color:"Бежевый", hex:"#c9b49a", size:"Средний", price:4590, url:"https://www.wildberries.ru/", photo:""},
+  {color:"Бордо",   hex:"#6e1a2a", size:"Средний", price:4590, url:"https://www.wildberries.ru/", photo:""},
+  {color:"Бордо",   hex:"#6e1a2a", size:"Большой", price:5190, url:"https://www.wildberries.ru/", photo:""}
+];
+// ================================================================
+var fc = "Все", fs = "Все";
+function uniq(a){return a.filter(function(v,i){return a.indexOf(v)===i;});}
+function chips(id, vals, cur, set){
+  var el = document.getElementById(id); el.innerHTML = "";
+  ["Все"].concat(vals).forEach(function(v){
+    var b = document.createElement("button");
+    b.className = "chip" + (v===cur ? " on" : ""); b.textContent = v;
+    b.onclick = function(){ set(v); render(); };
+    el.appendChild(b);
+  });
+}
+function fmt(n){ return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + "\u00a0₽"; }
+function render(){
+  chips("colors", uniq(ITEMS.map(function(i){return i.color;})), fc, function(v){fc=v;});
+  chips("sizes", Object.keys(SIZES), fs, function(v){fs=v;});
+  var g = document.getElementById("grid"); g.innerHTML = "";
+  var list = ITEMS.filter(function(i){ return (fc==="Все"||i.color===fc) && (fs==="Все"||i.size===fs); });
+  if(!list.length){ g.innerHTML = '<div class="empty">Такой комбинации нет. Попробуйте другой цвет или размер.</div>'; return; }
+  list.forEach(function(i){
+    var c = document.createElement("div"); c.className = "card";
+    var bg = i.photo ? "background-image:url('"+i.photo+"')" : "background:"+i.hex;
+    c.innerHTML = '<div class="ph" style="'+bg+'">'+(i.photo?"":"фото скоро")+'</div>'+
+      '<div class="info"><h3 class="nm">Марго, '+i.color.toLowerCase()+'</h3>'+
+      '<div class="dim">'+i.size+' · '+SIZES[i.size]+'</div>'+
+      '<div class="pr">'+fmt(i.price)+'</div><div class="note">цена без промокода</div>'+
+      '<a class="btn" href="'+i.url+'" target="_blank" rel="noopener">Заказать на WB</a></div>';
+    g.appendChild(c);
+  });
+}
+render();
+</script>
+</body>
+</html>
